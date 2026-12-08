@@ -159,6 +159,15 @@ fn validate_pagination_limit(limit: i64) -> anyhow::Result<(i64, usize)> {
     Ok((page_limit, result_limit))
 }
 
+/// Local time as RFC 3339 with offset; the frontend parses it with `new Date()`,
+/// so it must not carry jiff's default `[Area/City]` suffix.
+fn now_rfc3339() -> String {
+    let now = jiff::ZonedDateTime::now();
+    now.timestamp()
+        .display_with_offset(now.offset())
+        .to_string()
+}
+
 pub fn classify_error(error: &anyhow::Error) -> ErrorKind {
     let error_str = error.to_string().to_lowercase();
 
@@ -739,10 +748,7 @@ impl EtcdClient {
                                         value: kv.as_ref().map(|k| k.value_str().unwrap_or_default().to_string()),
                                         prev_value: prev_kv.as_ref().map(|k| k.value_str().unwrap_or_default().to_string()),
                                         revision: kv.as_ref().map(|k| k.mod_revision()).unwrap_or(0),
-                                        timestamp: {
-                                            let now = jiff::ZonedDateTime::now();
-                                            now.timestamp().display_with_offset(now.offset()).to_string()
-                                        },
+                                        timestamp: now_rfc3339(),
                                     };
 
                                     event_handler(watch_event);
@@ -1698,5 +1704,12 @@ mod tests {
             mapped,
             AuthError::EtcdError("invalid arguments: bad args".to_string())
         );
+    }
+
+    #[test]
+    fn test_now_rfc3339_is_plain_rfc3339() {
+        let s = now_rfc3339();
+        assert!(!s.contains('['), "unexpected IANA suffix: {s}");
+        assert!(s.parse::<jiff::Timestamp>().is_ok(), "not RFC 3339: {s}");
     }
 }
