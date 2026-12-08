@@ -14,6 +14,10 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   static-security:
     name: static / security
@@ -151,7 +155,6 @@ jobs:
 
   test-unit-frontend:
     name: test / unit-frontend
-    needs: [static-security, static-lint-frontend, static-lint-backend]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -192,7 +195,6 @@ jobs:
 
   test-unit-backend:
     name: test / unit-backend
-    needs: [static-security, static-lint-frontend, static-lint-backend]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -248,7 +250,6 @@ jobs:
 
   test-e2e:
     name: test / e2e
-    needs: [static-security, static-lint-frontend, static-lint-backend]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
@@ -319,8 +320,8 @@ jobs:
 
   quality-sonarcloud:
     name: quality / sonarcloud
-    needs: [test-unit-frontend, test-unit-backend, test-e2e]
-    # test-e2e is skipped on non-main pushes; run unless a test job failed or was cancelled
+    needs: [static-security, static-lint-frontend, static-lint-backend, test-unit-frontend, test-unit-backend, test-e2e]
+    # test-e2e is skipped on non-main pushes; run unless a job failed or was cancelled
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-24.04
     permissions:
