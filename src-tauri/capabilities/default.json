@@ -34,7 +34,6 @@
 		{
 			"identifier": "shell:allow-open",
 			"allow": ["https://**", "http://**"]
-		},
-		"notification:default"
+		}
 	]
 }

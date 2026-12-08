@@ -64,14 +64,14 @@ etcd-compass/
 
 ## COMMANDS
 ```bash
-npm ci                     # CI/Taskfile use ci, not install
+pnpm install --frozen-lockfile  # what CI/Taskfile run (pnpm 12, see packageManager)
 task dev                   # tauri dev (vite on :1420)
 task check                 # full local CI: biome, typecheck, clippy, fmt, vitest, cargo unit tests
-npm test                   # vitest run
-npm run test:coverage
-npm run typecheck
-npx biome check .          # what CI and pre-push run (npm run lint is lint-only)
-npm run test:e2e           # Playwright, needs Docker
+pnpm test                  # vitest run
+pnpm test:coverage
+pnpm typecheck
+pnpm exec biome check .    # what CI and pre-push run (pnpm lint is lint-only)
+pnpm test:e2e              # Playwright, needs Docker
 task build                 # tauri build
 ```
 
