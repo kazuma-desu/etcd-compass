@@ -563,7 +563,7 @@ async fn snapshot_save(
             .add_filter("All Files", &["*"])
             .set_file_name(format!(
                 "etcd-snapshot-{}.db",
-                chrono::Local::now().format("%Y%m%d-%H%M%S")
+                jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S")
             ))
             .blocking_save_file()
     })
@@ -826,7 +826,6 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_notification::init())
         .manage(AppState::default())
         .setup(|app| {
             let show = MenuItemBuilder::with_id("show", "Show").build(app)?;

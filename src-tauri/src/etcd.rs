@@ -739,7 +739,10 @@ impl EtcdClient {
                                         value: kv.as_ref().map(|k| k.value_str().unwrap_or_default().to_string()),
                                         prev_value: prev_kv.as_ref().map(|k| k.value_str().unwrap_or_default().to_string()),
                                         revision: kv.as_ref().map(|k| k.mod_revision()).unwrap_or(0),
-                                        timestamp: chrono::Local::now().to_rfc3339(),
+                                        timestamp: {
+                                            let now = jiff::ZonedDateTime::now();
+                                            now.timestamp().display_with_offset(now.offset()).to_string()
+                                        },
                                     };
 
                                     event_handler(watch_event);
