@@ -145,6 +145,15 @@ describe("cluster-store auto-refresh regression", () => {
 		setIntervalSpy.mockRestore();
 	});
 
+	it("fetches status for the active connection on the first refresh tick", async () => {
+		const { setAutoRefresh } = useClusterStore.getState();
+		setAutoRefresh(true, "conn-A");
+
+		await vi.advanceTimersByTimeAsync(30000);
+
+		expect(mockClusterStatus.mock.calls).toEqual([["conn-A"]]);
+	});
+
 	describe("fetchStatus", () => {
 		it("should fetch status and update metrics history on success", async () => {
 			const mockStatus = {
@@ -200,6 +209,16 @@ describe("cluster-store auto-refresh regression", () => {
 	});
 
 	describe("setRefreshInterval", () => {
+		it("fetches status on the new cadence without keeping the previous timer", async () => {
+			const { setAutoRefresh, setRefreshInterval } = useClusterStore.getState();
+			setAutoRefresh(true, "conn-A");
+
+			setRefreshInterval(15000);
+			await vi.advanceTimersByTimeAsync(30000);
+
+			expect(mockClusterStatus.mock.calls).toEqual([["conn-A"], ["conn-A"]]);
+		});
+
 		it("should update interval and restart auto-refresh when enabled", () => {
 			const clearIntervalSpy = vi.spyOn(window, "clearInterval");
 			const setIntervalSpy = vi.spyOn(window, "setInterval");
