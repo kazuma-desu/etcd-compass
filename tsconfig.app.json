@@ -22,8 +22,10 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true,
 
+		/* TS 6 no longer auto-includes @types/*; tests use node: modules */
+		"types": ["node"],
+
 		/* Paths */
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"]
 		}
