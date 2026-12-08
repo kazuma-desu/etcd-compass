@@ -152,7 +152,7 @@ export function useKeyboardShortcuts(
 				case isCmd && e.key.toLowerCase() === "r":
 					e.preventDefault();
 					if (connectionId) {
-						refreshKeys(connectionId);
+						void refreshKeys(connectionId);
 					}
 					break;
 

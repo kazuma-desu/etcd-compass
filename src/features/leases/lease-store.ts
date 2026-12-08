@@ -87,7 +87,7 @@ export const useLeaseStore = create<LeaseState>((set, get) => ({
 
 	grantLease: async (connectionId: string) => {
 		const { grantTtl, leases } = get();
-		const ttl = parseInt(grantTtl, 10);
+		const ttl = Number.parseInt(grantTtl, 10);
 
 		if (Number.isNaN(ttl) || ttl <= 0) {
 			toast.error("Invalid TTL value");

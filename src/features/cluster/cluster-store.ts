@@ -83,7 +83,7 @@ export const useClusterStore = create<ClusterState>((set, get) => ({
 
 		if (enabled && effectiveConnectionId) {
 			const interval = window.setInterval(() => {
-				get().fetchStatus(effectiveConnectionId);
+				void get().fetchStatus(effectiveConnectionId);
 			}, refreshIntervalMs);
 			set({
 				autoRefresh: true,
@@ -114,7 +114,7 @@ export const useClusterStore = create<ClusterState>((set, get) => ({
 		const effectiveConnectionId = connectionId ?? refreshConnectionId;
 		if (autoRefresh && effectiveConnectionId) {
 			const interval = window.setInterval(() => {
-				get().fetchStatus(effectiveConnectionId);
+				void get().fetchStatus(effectiveConnectionId);
 			}, intervalMs);
 			set({
 				refreshInterval: interval,

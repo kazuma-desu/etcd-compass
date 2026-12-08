@@ -330,3 +330,61 @@ describe("ClusterSidebar", () => {
 		});
 	});
 });
+
+describe("ClusterSidebar async error handling", () => {
+	const writeText = vi.fn();
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mockListConnections.mockResolvedValue([]);
+		mockUseConnectionStore.mockReturnValue({
+			connectionId: null,
+			disconnect: vi.fn(),
+			setActiveConnectionId: vi.fn(),
+		});
+		Object.assign(navigator, { clipboard: { writeText } });
+	});
+
+	const copyEndpoint = async () => {
+		mockGetConnectionHistory.mockResolvedValue([
+			{ endpoint: "localhost:2379", name: "My Cluster" },
+		]);
+		render(<ClusterSidebar onAddCluster={vi.fn()} />);
+		fireEvent.click(await screen.findByText("Copy endpoint"));
+	};
+
+	it("confirms the copy only after the clipboard write succeeds", async () => {
+		writeText.mockResolvedValue(undefined);
+		await copyEndpoint();
+
+		await waitFor(() =>
+			expect(toast.success).toHaveBeenCalledWith(
+				"Endpoint copied to clipboard",
+			),
+		);
+		expect(writeText).toHaveBeenCalledWith("localhost:2379");
+	});
+
+	it("reports a failed clipboard write instead of claiming success", async () => {
+		writeText.mockRejectedValue(new Error("denied"));
+		await copyEndpoint();
+
+		await waitFor(() =>
+			expect(toast.error).toHaveBeenCalledWith("Failed to copy endpoint"),
+		);
+		expect(toast.success).not.toHaveBeenCalledWith(
+			"Endpoint copied to clipboard",
+		);
+	});
+
+	it("toasts a failed initial connection load without an unhandled rejection", async () => {
+		mockGetConnectionHistory.mockRejectedValue(new Error("boom"));
+		render(<ClusterSidebar onAddCluster={vi.fn()} />);
+
+		await waitFor(() =>
+			expect(toast.error).toHaveBeenCalledWith(
+				"Failed to list connections: boom",
+			),
+		);
+	});
+});

@@ -47,6 +47,18 @@ describe("ValueViewer", () => {
 		expect(rawTab).toHaveAttribute("data-state", "active");
 	});
 
+	it("shows UTF-8 bytes and substitutes dots for non-printable bytes in Hex", () => {
+		render(<ValueViewer value="Aé" />);
+
+		fireEvent.keyDown(screen.getByRole("tab", { name: "Hex" }), {
+			key: "Enter",
+		});
+
+		expect(screen.getByRole("tabpanel", { name: "Hex" })).toHaveTextContent(
+			"0000 41 c3 a9 A..",
+		);
+	});
+
 	it("should copy raw value to clipboard", async () => {
 		const value = "test value to copy";
 		render(<ValueViewer value={value} />);

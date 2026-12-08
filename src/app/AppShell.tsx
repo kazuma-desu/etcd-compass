@@ -180,7 +180,7 @@ function AppShellContent() {
 		const handleRefreshKeys = () => {
 			const currentConnectionId = useConnectionStore.getState().connectionId;
 			if (currentConnectionId) {
-				useKeysStore.getState().refreshKeys(currentConnectionId);
+				void useKeysStore.getState().refreshKeys(currentConnectionId);
 			}
 		};
 		const handleAddKey = () => useKeysStore.getState().setShowAddDialog(true);

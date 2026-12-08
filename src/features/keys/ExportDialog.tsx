@@ -32,11 +32,11 @@ export function ExportDialog({ connectionId }: ExportDialogProps) {
 	const totalCount = keys.length;
 
 	const handleExportSelected = () => {
-		exportKeys(connectionId, true);
+		void exportKeys(connectionId, true);
 	};
 
 	const handleExportAll = () => {
-		exportKeys(connectionId, false);
+		void exportKeys(connectionId, false);
 	};
 
 	return (

@@ -165,7 +165,7 @@ export function ConnectionForm({
 			setTestResult(null);
 			onOpenChange(false);
 			onConnect(connectionId);
-			loadConnectionHistory();
+			void loadConnectionHistory();
 		} catch (error: unknown) {
 			toast.error(
 				"Failed to connect: " +
@@ -204,7 +204,7 @@ export function ConnectionForm({
 			});
 			toast.success("Connection saved to favorites");
 			setShowSaveFavorite(false);
-			loadConnectionHistory();
+			void loadConnectionHistory();
 		} catch (error: unknown) {
 			toast.error(
 				"Failed to save: " +
@@ -239,7 +239,7 @@ export function ConnectionForm({
 	};
 
 	const onSubmit = (values: ConnectionFormValues) => {
-		handleConnect(values);
+		void handleConnect(values);
 	};
 
 	return (

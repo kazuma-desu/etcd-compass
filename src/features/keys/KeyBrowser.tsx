@@ -45,7 +45,7 @@ export function KeyBrowser({ connectionId, setDialogOpen }: KeyBrowserProps) {
 	} = useKeysStore();
 
 	useEffect(() => {
-		refreshKeys(connectionId);
+		void refreshKeys(connectionId);
 	}, [connectionId, refreshKeys]);
 
 	const filteredKeys = getFilteredKeys();

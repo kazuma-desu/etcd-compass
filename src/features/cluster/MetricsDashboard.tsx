@@ -64,7 +64,7 @@ function formatBytes(bytes: number): string {
 	const k = 1024;
 	const sizes = ["B", "KB", "MB", "GB", "TB"];
 	const i = Math.floor(Math.log(bytes) / Math.log(k));
-	return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
+	return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
 }
 
 function formatTime(timestamp: number): string {
@@ -326,7 +326,7 @@ function LoadingState() {
 	return (
 		<div className="space-y-6">
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-				{[...Array(4)].map((_, i) => (
+				{[...new Array(4)].map((_, i) => (
 					<Card key={i}>
 						<CardContent className="p-4">
 							<Skeleton className="h-4 w-20 mb-2" />
@@ -336,7 +336,7 @@ function LoadingState() {
 				))}
 			</div>
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				{[...Array(2)].map((_, i) => (
+				{[...new Array(2)].map((_, i) => (
 					<Card key={i}>
 						<CardHeader>
 							<Skeleton className="h-5 w-40" />
@@ -366,7 +366,7 @@ export function MetricsDashboard({ connectionId }: MetricsDashboardProps) {
 	} = useClusterStore();
 
 	useEffect(() => {
-		fetchStatus(connectionId);
+		void fetchStatus(connectionId);
 		return () => {
 			setAutoRefresh(false);
 		};
@@ -400,7 +400,7 @@ export function MetricsDashboard({ connectionId }: MetricsDashboardProps) {
 								size="sm"
 								onClick={() => {
 									clearError();
-									fetchStatus(connectionId);
+									void fetchStatus(connectionId);
 								}}
 								className="mt-4"
 							>
@@ -451,7 +451,7 @@ export function MetricsDashboard({ connectionId }: MetricsDashboardProps) {
 					<Select
 						value={refreshIntervalMs.toString()}
 						onValueChange={(value) =>
-							setRefreshInterval(parseInt(value, 10), connectionId)
+							setRefreshInterval(Number.parseInt(value, 10), connectionId)
 						}
 						disabled={autoRefresh}
 					>

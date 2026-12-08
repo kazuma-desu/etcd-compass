@@ -39,7 +39,7 @@ function formatBytes(bytes: number): string {
 	const k = 1024;
 	const sizes = ["B", "KB", "MB", "GB", "TB"];
 	const i = Math.floor(Math.log(bytes) / Math.log(k));
-	return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
+	return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
 }
 
 function HealthIndicator({ health }: { health: ClusterMember["health"] }) {
@@ -182,7 +182,7 @@ function LoadingState() {
 	return (
 		<div className="space-y-6">
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-				{[...Array(4)].map((_, i) => (
+				{[...new Array(4)].map((_, i) => (
 					<Card key={i}>
 						<CardContent className="p-4">
 							<Skeleton className="h-4 w-20 mb-2" />
@@ -215,7 +215,7 @@ export function ClusterStatus({ connectionId }: ClusterStatusProps) {
 	} = useClusterStore();
 
 	useEffect(() => {
-		fetchStatus(connectionId);
+		void fetchStatus(connectionId);
 	}, [connectionId, fetchStatus]);
 
 	useEffect(() => {
@@ -249,7 +249,7 @@ export function ClusterStatus({ connectionId }: ClusterStatusProps) {
 								size="sm"
 								onClick={() => {
 									clearError();
-									fetchStatus(connectionId);
+									void fetchStatus(connectionId);
 								}}
 								className="mt-4"
 							>

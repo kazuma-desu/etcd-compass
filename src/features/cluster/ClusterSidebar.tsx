@@ -156,7 +156,8 @@ export function ClusterSidebar({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: Intentional - sidebar must refresh when connection history changes
 	useEffect(() => {
-		loadConnections();
+		// loadConnections already toasts the error; its rethrow is for the awaiting handlers
+		loadConnections().catch(() => {});
 	}, [loadConnections, connectionHistory?.length]);
 
 	const handleDisconnect = async (id: string) => {
@@ -186,8 +187,10 @@ export function ClusterSidebar({
 	};
 
 	const handleCopyEndpoint = (endpoint: string) => {
-		navigator.clipboard.writeText(endpoint);
-		toast.success("Endpoint copied to clipboard");
+		navigator.clipboard
+			.writeText(endpoint)
+			.then(() => toast.success("Endpoint copied to clipboard"))
+			.catch(() => toast.error("Failed to copy endpoint"));
 	};
 
 	const handleEditConnection = (endpoint: string) => {

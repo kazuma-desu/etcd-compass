@@ -95,7 +95,7 @@ export function AuthStatusCard({
 	} = useAuthStore();
 
 	useEffect(() => {
-		fetchAuthStatus(connectionId);
+		void fetchAuthStatus(connectionId);
 	}, [connectionId, fetchAuthStatus]);
 
 	if (authLoading && !authStatus) {
@@ -131,7 +131,7 @@ export function AuthStatusCard({
 								size="sm"
 								onClick={() => {
 									clearErrors();
-									fetchAuthStatus(connectionId);
+									void fetchAuthStatus(connectionId);
 								}}
 								className="mt-4"
 							>

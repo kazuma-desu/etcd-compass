@@ -195,7 +195,7 @@ interface KeysState {
 	selectAllKeysOnPage: () => void;
 	deselectAllKeys: () => void;
 	deleteSelectedKeys: (connectionId: string) => Promise<void>;
-	exportSelectedKeys: () => Promise<void>;
+	exportSelectedKeys: () => void;
 	getSelectedKeysCount: () => number;
 	isKeySelected: (key: string) => boolean;
 	areAllKeysOnPageSelected: () => boolean;
@@ -778,7 +778,7 @@ export const useKeysStore = create<KeysState>((set, get) => ({
 		}
 	},
 
-	exportSelectedKeys: async () => {
+	exportSelectedKeys: () => {
 		const { selectedKeys, keys } = get();
 		if (selectedKeys.size === 0) return;
 

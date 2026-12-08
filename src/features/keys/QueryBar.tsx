@@ -97,7 +97,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 				prefixes.add(current);
 			});
 		});
-		return Array.from(prefixes).sort();
+		return Array.from(prefixes).sort((a, b) => a.localeCompare(b));
 	}, [keys]);
 
 	const filteredPrefixes = useMemo(() => {
@@ -109,7 +109,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 
 	const handleRefresh = useCallback(() => {
 		if (connectionId) {
-			refreshKeys(connectionId);
+			void refreshKeys(connectionId);
 		}
 	}, [connectionId, refreshKeys]);
 
@@ -119,7 +119,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 		setRangeEnd(endKeyInput);
 		addRecentQuery();
 		if (connectionId) {
-			refreshKeys(connectionId);
+			void refreshKeys(connectionId);
 		}
 	}, [
 		connectionId,
@@ -141,7 +141,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 		setRangeStart("");
 		setRangeEnd("");
 		if (connectionId) {
-			refreshKeys(connectionId);
+			void refreshKeys(connectionId);
 		}
 	}, [setSearchQuery, setRangeStart, setRangeEnd, connectionId, refreshKeys]);
 
@@ -149,7 +149,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 		(query: (typeof recentQueries)[0]) => {
 			loadRecentQuery(query);
 			if (connectionId) {
-				refreshKeys(connectionId);
+				void refreshKeys(connectionId);
 			}
 		},
 		[loadRecentQuery, connectionId, refreshKeys],
@@ -304,7 +304,7 @@ export function QueryBar({ connectionId, searchInputRef }: QueryBarProps) {
 										</h4>
 										<Select
 											value={pagination.limit.toString()}
-											onValueChange={(v) => setPageSize(parseInt(v, 10))}
+											onValueChange={(v) => setPageSize(Number.parseInt(v, 10))}
 										>
 											<SelectTrigger className="h-8 text-xs w-full">
 												<SelectValue />

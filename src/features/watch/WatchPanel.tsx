@@ -83,7 +83,7 @@ export function WatchPanel({ connectionId }: WatchPanelProps) {
 	useEffect(() => {
 		if (!connectionId) {
 			if (watchState.isWatching) {
-				stopWatching();
+				void stopWatching();
 			}
 			return;
 		}
