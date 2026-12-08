@@ -46,9 +46,12 @@ cargo --version
 nvm install 18
 nvm use 18
 
+# Install pnpm (version pinned in package.json "packageManager")
+# https://pnpm.io/installation
+
 # Verify installation
 node --version
-npm --version
+pnpm --version
 ```
 
 ### 3. System Dependencies
@@ -94,17 +97,17 @@ cd etcd-compass
 
 2. Install dependencies:
 ```bash
-npm install
+pnpm install
 ```
 
 3. Run in development mode:
 ```bash
-npm run tauri:dev
+pnpm tauri:dev
 ```
 
 4. Build for production:
 ```bash
-npm run tauri:build
+pnpm tauri:build
 ```
 
 The built application will be in `src-tauri/target/release/bundle/`.
@@ -170,20 +173,20 @@ Download pre-built binaries from the [Releases](https://github.com/kazuma-desu/e
 ### All Platforms
 
 ```bash
-npm run tauri:build
+pnpm tauri:build
 ```
 
 ### Specific Platform
 
 ```bash
 # macOS (Universal binary)
-npm run tauri:build -- --target universal-apple-darwin
+pnpm tauri:build --target universal-apple-darwin
 
 # Windows
-npm run tauri:build -- --target x86_64-pc-windows-msvc
+pnpm tauri:build --target x86_64-pc-windows-msvc
 
 # Linux
-npm run tauri:build -- --target x86_64-unknown-linux-gnu
+pnpm tauri:build --target x86_64-unknown-linux-gnu
 ```
 
 ## Troubleshooting

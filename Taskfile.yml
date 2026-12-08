@@ -5,28 +5,28 @@ vars:
 
 tasks:
   install:
-    desc: Install npm dependencies
+    desc: Install dependencies (pnpm)
     sources:
       - package.json
-      - package-lock.json
+      - pnpm-lock.yaml
     generates:
-      - node_modules/.package-lock.json
-    cmd: npm ci
+      - node_modules/.modules.yaml
+    cmd: pnpm install --frozen-lockfile
 
   lint:fe:
     desc: Run Biome linter on frontend
     deps: [install]
-    cmd: npx biome check .
+    cmd: pnpm exec biome check .
 
   typecheck:
     desc: Run TypeScript type checking
     deps: [install]
-    cmd: npm run typecheck
+    cmd: pnpm typecheck
 
   test:fe:
     desc: Run frontend tests (vitest)
     deps: [install]
-    cmd: npm test
+    cmd: pnpm test
 
   fmt:
     desc: Check Rust formatting
@@ -74,9 +74,9 @@ tasks:
   dev:
     desc: Start Tauri dev server
     deps: [install]
-    cmd: npm run tauri:dev
+    cmd: pnpm tauri:dev
 
   build:
     desc: Build Tauri app for production
     deps: [install]
-    cmd: npm run tauri:build
+    cmd: pnpm tauri:build

@@ -12,9 +12,9 @@
 
 ## Checklist
 
-- [ ] `npm run typecheck` passes
-- [ ] `npx biome check .` passes
-- [ ] `npm test` passes
+- [ ] `pnpm typecheck` passes
+- [ ] `pnpm exec biome check .` passes
+- [ ] `pnpm test` passes
 - [ ] `cd src-tauri && cargo check && cargo clippy` passes (if Rust code changed)
 - [ ] New features have tests
 - [ ] No `as any` or `@ts-ignore`

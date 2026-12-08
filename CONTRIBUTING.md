@@ -22,8 +22,8 @@ Thanks for your interest in contributing! This document covers everything you ne
 ```bash
 git clone https://github.com/kazuma-desu/etcd-compass.git
 cd etcd-compass
-npm install
-npm run tauri:dev
+pnpm install
+pnpm tauri:dev
 ```
 
 ## Project Structure
@@ -86,8 +86,8 @@ import { Button } from "../../../components/ui/button";
 Run the formatter/linter:
 
 ```bash
-npx biome check .          # Check for issues
-npx biome check --write .  # Auto-fix
+pnpm exec biome check .          # Check for issues
+pnpm exec biome check --write .  # Auto-fix
 ```
 
 ### Backend (Rust)
@@ -114,9 +114,9 @@ src/shared/hooks/use-keyboard-shortcuts.test.ts
 Tauri APIs are mocked globally in `src/test/setup.ts` — you don't need to set up mocks for `invoke`, `dialog`, `fs`, or `sonner` toast.
 
 ```bash
-npm test              # Run all tests (single run)
-npx vitest            # Run in watch mode
-npx vitest <pattern>  # Run tests matching pattern
+pnpm test              # Run all tests (single run)
+pnpm exec vitest            # Run in watch mode
+pnpm exec vitest <pattern>  # Run tests matching pattern
 ```
 
 For the Rust backend:
@@ -144,10 +144,10 @@ cd src-tauri && cargo test
 3. Make your changes
 4. Verify everything works:
    ```bash
-   npm run typecheck     # TypeScript
-   npx biome check .     # Lint + format
-   npm test              # Tests
-   npm run tauri:dev     # Manual smoke test
+   pnpm typecheck     # TypeScript
+   pnpm exec biome check .     # Lint + format
+   pnpm test              # Tests
+   pnpm tauri:dev     # Manual smoke test
    ```
 5. Commit your changes: `git commit -am 'Add feature'`
 6. Push to your fork: `git push origin feature/my-feature`
@@ -155,9 +155,9 @@ cd src-tauri && cargo test
 
 ### Before submitting a PR
 
-- [ ] `npm run typecheck` passes
-- [ ] `npx biome check .` passes (or run `--write` to auto-fix)
-- [ ] `npm test` passes
+- [ ] `pnpm typecheck` passes
+- [ ] `pnpm exec biome check .` passes (or run `--write` to auto-fix)
+- [ ] `pnpm test` passes
 - [ ] `cd src-tauri && cargo check && cargo clippy` passes (if you changed Rust code)
 - [ ] New features have tests
 - [ ] No `as any` or `@ts-ignore` — fix the types instead

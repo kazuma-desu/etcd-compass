@@ -1,15 +1,15 @@
 # Lefthook configuration
 # https://github.com/evilmartians/lefthook
 #
-# Install hooks: npx lefthook install
-# Run manually: npx lefthook run pre-commit
+# Install hooks: pnpm exec lefthook install
+# Run manually: pnpm exec lefthook run pre-commit
 
 pre-commit:
   parallel: true
   commands:
     biome-check:
       glob: "*.{js,ts,tsx,jsx,json,jsonc,cjs,mjs}"
-      run: npx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       skip:
         - run: test -z "{staged_files}"
     rust-fmt:
@@ -25,11 +25,11 @@ pre-push:
   parallel: true
   commands:
     biome-check-all:
-      run: npx biome check .
+      run: pnpm exec biome check .
     typecheck:
-      run: npm run typecheck
+      run: pnpm typecheck
     test-frontend:
-      run: npm run test:coverage
+      run: pnpm test:coverage
     cargo-clippy:
       root: "src-tauri/"
       run: cargo clippy -- -D warnings
