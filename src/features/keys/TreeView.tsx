@@ -87,13 +87,17 @@ export function TreeView({
 	});
 
 	const handleCopyKey = (key: string) => {
-		navigator.clipboard.writeText(key);
-		toast.success("Key copied to clipboard");
+		navigator.clipboard
+			.writeText(key)
+			.then(() => toast.success("Key copied to clipboard"))
+			.catch(() => toast.error("Failed to copy key"));
 	};
 
 	const handleCopyValue = (value: string) => {
-		navigator.clipboard.writeText(value);
-		toast.success("Value copied to clipboard");
+		navigator.clipboard
+			.writeText(value)
+			.then(() => toast.success("Value copied to clipboard"))
+			.catch(() => toast.error("Failed to copy value"));
 	};
 
 	const handleEditKey = (key: EtcdKey) => {
@@ -123,7 +127,10 @@ export function TreeView({
 		}
 	};
 
-	const handleNodeClick = (e: React.MouseEvent, node: TreeNode) => {
+	const handleNodeClick = (
+		e: React.MouseEvent | React.KeyboardEvent,
+		node: TreeNode,
+	) => {
 		if ((e.target as HTMLElement).closest("[data-checkbox-row]")) {
 			return;
 		}
@@ -176,7 +183,15 @@ export function TreeView({
 											selectedKey?.key === node.fullPath ? "bg-accent" : ""
 										}`}
 										style={{ paddingLeft: `${nodeLevel * 16 + 8}px` }}
+										role="button"
+										tabIndex={0}
 										onClick={(e) => handleNodeClick(e, node)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" || e.key === " ") {
+												e.preventDefault();
+												handleNodeClick(e, node);
+											}
+										}}
 										onAuxClick={(e) => {
 											if (e.button === 1 && node.isLeaf) {
 												const key = resolveNodeKey(node.fullPath);

@@ -30,7 +30,7 @@ export function BulkDeleteDialog({ connectionId }: BulkDeleteDialogProps) {
 	const selectedCount = getSelectedKeysCount();
 
 	const handleDelete = () => {
-		deleteSelectedKeys(connectionId);
+		void deleteSelectedKeys(connectionId);
 	};
 
 	const selectedKeysList = Array.from(selectedKeys).slice(0, 5);
@@ -53,7 +53,7 @@ export function BulkDeleteDialog({ connectionId }: BulkDeleteDialogProps) {
 							<strong>
 								{selectedCount} key{selectedCount !== 1 ? "s" : ""}
 							</strong>
-							? This action cannot be undone.
+							{"? This action cannot be undone."}
 						</p>
 
 						<div className="bg-muted rounded-md p-3 text-xs font-mono space-y-1">

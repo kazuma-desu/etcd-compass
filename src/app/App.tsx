@@ -8,8 +8,8 @@ function App() {
 	const { loadSavedConnection, loadConnectionHistory } = useConnectionStore();
 
 	useEffect(() => {
-		loadSavedConnection();
-		loadConnectionHistory();
+		void loadSavedConnection();
+		void loadConnectionHistory();
 	}, [loadConnectionHistory, loadSavedConnection]);
 
 	return (

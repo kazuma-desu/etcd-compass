@@ -70,7 +70,7 @@ function toHexDump(str: string): string {
 
 		const ascii = Array.from(chunk)
 			.map((b) => {
-				const char = String.fromCharCode(b);
+				const char = String.fromCodePoint(b);
 				return char >= " " && char <= "~" ? char : ".";
 			})
 			.join("");

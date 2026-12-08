@@ -127,3 +127,35 @@ describe("TabBar regression - double-disconnect", () => {
 		expect(mockDisconnectStore).not.toHaveBeenCalled();
 	});
 });
+
+describe("TabBar keyboard access", () => {
+	it("selects a tab with Enter or Space and ignores other keys", async () => {
+		vi.clearAllMocks();
+		const setActiveConnectionId = vi.fn();
+		mockUseConnectionStore.mockReturnValue({
+			connectionId: "tab-active",
+			setActiveConnectionId,
+			isConnecting: false,
+			connectionError: null,
+			config: { endpoint: "" },
+			connect: vi.fn(),
+			disconnect: vi.fn(),
+		});
+		mockListConnections.mockResolvedValue([
+			["tab-active", "localhost:2379"],
+			["tab-other", "localhost:2380"],
+		]);
+
+		render(<TabBar />);
+		const [active, other] = await screen.findAllByRole("tab");
+		expect(active).toHaveAttribute("aria-selected", "true");
+		expect(other).toHaveAttribute("aria-selected", "false");
+
+		fireEvent.keyDown(other, { key: "Enter" });
+		fireEvent.keyDown(other, { key: " " });
+		fireEvent.keyDown(other, { key: "a" });
+
+		expect(setActiveConnectionId).toHaveBeenCalledTimes(2);
+		expect(setActiveConnectionId).toHaveBeenCalledWith("tab-other");
+	});
+});

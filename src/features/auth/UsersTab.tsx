@@ -91,8 +91,8 @@ export function UsersTab({ connectionId }: Readonly<UsersTabProps>) {
 	} = useAuthStore();
 
 	useEffect(() => {
-		fetchUsers(connectionId);
-		fetchRoles(connectionId);
+		void fetchUsers(connectionId);
+		void fetchRoles(connectionId);
 	}, [connectionId, fetchUsers, fetchRoles]);
 
 	const handleDeleteClick = (user: (typeof users)[0]) => {
@@ -154,7 +154,7 @@ export function UsersTab({ connectionId }: Readonly<UsersTabProps>) {
 								size="sm"
 								onClick={() => {
 									clearErrors();
-									fetchUsers(connectionId);
+									void fetchUsers(connectionId);
 								}}
 								className="mt-4"
 							>

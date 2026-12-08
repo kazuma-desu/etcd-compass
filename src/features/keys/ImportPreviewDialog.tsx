@@ -45,7 +45,7 @@ export function ImportPreviewDialog({
 	).length;
 
 	const handleConfirm = () => {
-		executeImport(connectionId);
+		void executeImport(connectionId);
 	};
 
 	const handleCancel = () => {

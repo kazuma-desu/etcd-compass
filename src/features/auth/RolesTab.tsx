@@ -101,13 +101,13 @@ export function RolesTab({ connectionId }: Readonly<RolesTabProps>) {
 	} = useAuthStore();
 
 	useEffect(() => {
-		fetchRoles(connectionId);
+		void fetchRoles(connectionId);
 	}, [connectionId, fetchRoles]);
 
 	const handleExpandRole = (roleName: string) => {
 		toggleRoleExpanded(roleName);
 		if (!expandedRoles.has(roleName)) {
-			fetchRolePermissions(connectionId, roleName);
+			void fetchRolePermissions(connectionId, roleName);
 		}
 	};
 
@@ -172,7 +172,7 @@ export function RolesTab({ connectionId }: Readonly<RolesTabProps>) {
 								variant="outline"
 								size="sm"
 								onClick={() => {
-									fetchRoles(connectionId);
+									void fetchRoles(connectionId);
 								}}
 								className="mt-4"
 							>

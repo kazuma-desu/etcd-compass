@@ -49,14 +49,13 @@ export function FlatView({ keys }: FlatViewProps) {
 				>
 					<div className="flex items-start justify-between mb-2">
 						<div className="flex items-center gap-2">
-							<div onClick={(e) => e.stopPropagation()}>
-								<Checkbox
-									checked={isKeySelected(key.key)}
-									onCheckedChange={() => toggleKeySelectionForBulk(key.key)}
-									aria-label={`Select ${key.key}`}
-									className="data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-								/>
-							</div>
+							<Checkbox
+								checked={isKeySelected(key.key)}
+								onCheckedChange={() => toggleKeySelectionForBulk(key.key)}
+								onClick={(e) => e.stopPropagation()}
+								aria-label={`Select ${key.key}`}
+								className="data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+							/>
 							<Key className="w-4 h-4 text-primary shrink-0" />
 							<span className="text-sm font-mono font-semibold text-primary break-all">
 								{key.key}

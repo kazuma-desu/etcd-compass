@@ -67,7 +67,7 @@ export function LeasePanel({ connectionId }: LeasePanelProps) {
 	const [countdowns, setCountdowns] = useState<Record<number, number>>({});
 
 	useEffect(() => {
-		loadLeases(connectionId);
+		void loadLeases(connectionId);
 	}, [connectionId, loadLeases]);
 
 	useEffect(() => {
@@ -110,7 +110,7 @@ export function LeasePanel({ connectionId }: LeasePanelProps) {
 	}, [leases]);
 
 	const handleRefresh = useCallback(() => {
-		loadLeases(connectionId);
+		void loadLeases(connectionId);
 	}, [connectionId, loadLeases]);
 
 	const handleGrant = async () => {
@@ -303,7 +303,7 @@ export function LeasePanel({ connectionId }: LeasePanelProps) {
 						</Button>
 						<Button
 							onClick={handleGrant}
-							disabled={!grantTtl || parseInt(grantTtl, 10) <= 0}
+							disabled={!grantTtl || Number.parseInt(grantTtl, 10) <= 0}
 						>
 							Grant Lease
 						</Button>

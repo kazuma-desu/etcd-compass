@@ -34,7 +34,7 @@ export function LeaseSelector({
 
 	const handleOpenChange = (open: boolean) => {
 		if (open && leases.length === 0) {
-			loadLeases(connectionId);
+			void loadLeases(connectionId);
 		}
 	};
 
@@ -42,7 +42,9 @@ export function LeaseSelector({
 
 	return (
 		<div className="space-y-2">
-			<label className="text-sm font-medium">Lease (Optional)</label>
+			<p id="lease-selector-label" className="text-sm font-medium">
+				Lease (Optional)
+			</p>
 
 			{selectedLeaseId ? (
 				<div className="flex items-center gap-2">
@@ -67,11 +69,13 @@ export function LeaseSelector({
 			) : (
 				<Select
 					onValueChange={(value) =>
-						onSelect(value && value !== "none" ? parseInt(value, 10) : null)
+						onSelect(
+							value && value !== "none" ? Number.parseInt(value, 10) : null,
+						)
 					}
 					onOpenChange={handleOpenChange}
 				>
-					<SelectTrigger>
+					<SelectTrigger aria-labelledby="lease-selector-label">
 						<SelectValue placeholder="Select a lease (optional)" />
 					</SelectTrigger>
 					<SelectContent>

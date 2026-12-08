@@ -32,7 +32,7 @@ export function TabBar() {
 	}, []);
 
 	useEffect(() => {
-		loadTabs();
+		void loadTabs();
 	}, [loadTabs]);
 
 	const handleCloseTab = useCallback(
@@ -65,11 +65,20 @@ export function TabBar() {
 	return (
 		<div className="border-b bg-background/60 backdrop-blur-xl z-10 sticky top-0 transition-all duration-300">
 			<div className="flex items-center justify-between px-2">
-				<div className="flex items-center">
+				<div role="tablist" className="flex items-center">
 					{tabs.map((tab) => (
 						<div
 							key={tab.id}
+							role="tab"
+							aria-selected={tab.id === connectionId}
+							tabIndex={0}
 							onClick={() => handleSelectTab(tab.id)}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" || e.key === " ") {
+									e.preventDefault();
+									handleSelectTab(tab.id);
+								}
+							}}
 							className={`
 								group flex items-center gap-2 px-3 py-2 text-sm cursor-pointer
 								border-r border-border/50 min-w-[120px] max-w-[200px]
