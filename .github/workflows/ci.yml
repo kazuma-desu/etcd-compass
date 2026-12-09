@@ -343,58 +343,79 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: decide whether SonarCloud credentials are available
+        id: sonar
+        env:
+          CAN_SCAN: ${{ github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || (github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)) }}
+        run: |
+          echo "scan=$CAN_SCAN" >> "$GITHUB_OUTPUT"
+          if [[ "$CAN_SCAN" != "true" ]]; then
+            echo 'SonarCloud skipped: credentials are not provided to Dependabot or fork PRs. Static checks, tests, and the PR build still run.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: checkout code
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: download frontend coverage
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: frontend-coverage
           path: coverage
 
       - name: download backend coverage
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: backend-coverage
           path: backend-coverage
 
       - name: download frontend test results
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: frontend-test-results
           path: test-results
 
       - name: download backend test results
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: backend-test-results
           path: backend-test-results
 
       - name: set up pnpm
+        if: steps.sonar.outputs.scan == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: set up node
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
       - name: install dependencies
+        if: steps.sonar.outputs.scan == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: convert backend test results to sonar format
+        if: steps.sonar.outputs.scan == 'true'
         run: node scripts/convert-junit-to-sonar.cjs backend-test-results/junit.xml backend-test-results/sonar.xml
 
       - name: download security sarif reports
+        if: steps.sonar.outputs.scan == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: security-sarif
           path: security
 
       - name: sonarcloud scan
+        if: steps.sonar.outputs.scan == 'true'
         uses: SonarSource/sonarqube-scan-action@59db25f34e16620e48ab4bb9e4a5dce155cb5432 # v8.0.0
         with:
           args: -Dsonar.qualitygate.wait=true

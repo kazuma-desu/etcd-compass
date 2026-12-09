@@ -166,6 +166,74 @@ test.describe("Key Browsing CRUD", () => {
 		).not.toBeVisible();
 	});
 
+	test("applying and resetting a prefix filters the visible keys", async ({
+		page,
+	}) => {
+		await connectToEtcd(page);
+		const appKey = page.getByTestId("flatview-card-/config/app/name");
+		const adminKey = page.getByTestId("flatview-card-/users/admin");
+		await expect(appKey).toBeVisible();
+		await expect(adminKey).toBeVisible();
+
+		await page
+			.getByPlaceholder("Search by prefix, e.g. /config/")
+			.fill("/users/");
+		await page.getByRole("button", { name: "Apply", exact: true }).click();
+		await expect(adminKey).toBeVisible();
+		await expect(appKey).not.toBeVisible();
+
+		await page.getByRole("button", { name: "Reset", exact: true }).click();
+		await expect(appKey).toBeVisible();
+		await expect(adminKey).toBeVisible();
+	});
+
+	test("cancelling bulk deletion preserves both selected keys", async ({
+		page,
+	}) => {
+		await connectToEtcd(page);
+		for (const key of ["/config/app/name", "/config/app/port"]) {
+			await page.getByRole("checkbox", { name: `Select ${key}` }).click();
+		}
+		await page.getByRole("button", { name: "Delete", exact: true }).click();
+		const confirmation = page.getByRole("alertdialog", {
+			name: "Delete 2 Keys?",
+		});
+
+		await confirmation.getByRole("button", { name: "Cancel" }).click();
+
+		await expect(confirmation).not.toBeVisible();
+		const refresh = page.getByRole("button", { name: /^refresh$/i });
+		await refresh.click();
+		await expect(refresh).toBeEnabled();
+		for (const key of ["/config/app/name", "/config/app/port"]) {
+			await expect(page.getByTestId(`flatview-card-${key}`)).toBeVisible();
+		}
+	});
+
+	test("confirming bulk deletion removes selected keys but preserves the rest", async ({
+		page,
+	}) => {
+		await connectToEtcd(page);
+		for (const key of ["/config/app/name", "/config/app/port"]) {
+			await page.getByRole("checkbox", { name: `Select ${key}` }).click();
+		}
+		await page.getByRole("button", { name: "Delete", exact: true }).click();
+
+		await page
+			.getByRole("alertdialog", { name: "Delete 2 Keys?" })
+			.getByRole("button", { name: "Delete 2 Keys" })
+			.click();
+
+		await expect(page.getByRole("alertdialog")).not.toBeVisible();
+		const refresh = page.getByRole("button", { name: /^refresh$/i });
+		await refresh.click();
+		await expect(refresh).toBeEnabled();
+		await expect(page.getByTestId("flatview-card-/users/admin")).toBeVisible();
+		for (const key of ["/config/app/name", "/config/app/port"]) {
+			await expect(page.getByTestId(`flatview-card-${key}`)).toHaveCount(0);
+		}
+	});
+
 	test("user can switch between flat and tree view", async ({ page }) => {
 		await connectToEtcd(page);
 
