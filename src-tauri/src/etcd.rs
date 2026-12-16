@@ -1068,6 +1068,24 @@ impl EtcdClient {
 mod tests {
     use super::*;
 
+    #[test]
+    fn test_tls_provider_prefers_hybrid_post_quantum_key_exchange() {
+        // Build a config the same way tonic does after the provider installed
+        // in main() and assert it offers X25519MLKEM768 first, so etcd TLS
+        // negotiates hybrid post-quantum key exchange.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        let config = rustls::ClientConfig::builder()
+            .with_root_certificates(rustls::RootCertStore::empty())
+            .with_no_client_auth();
+        let provider = config.crypto_provider();
+
+        assert_eq!(
+            provider.kx_groups.first().map(|group| group.name()),
+            Some(rustls::NamedGroup::X25519MLKEM768),
+            "expected X25519MLKEM768 as the preferred key exchange group"
+        );
+    }
+
     fn assert_get_options_debug(
         options: GetOptions,
         expected_limit: i64,

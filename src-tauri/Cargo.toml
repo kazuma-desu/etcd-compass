@@ -19,6 +19,12 @@ tauri-plugin-shell = "2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 etcd-client = { version = "0.18", features = ["tls", "tls-roots"] }
+# Enable the rustls aws-lc-rs provider so etcd TLS offers hybrid
+# X25519MLKEM768 key exchange (harvest-now-decrypt-later mitigation).
+# etcd-client forces tonic/tls-ring, so aws-lc-rs is added alongside it;
+# rustls prefers aws-lc-rs when both provider features are enabled.
+tonic = { version = "0.14", features = ["tls-aws-lc"] }
+rustls = { version = "0.23", features = ["aws-lc-rs", "prefer-post-quantum"] }
 tokio = { version = "1.52", features = ["full"] }
 anyhow = "1.0"
 thiserror = "2.0"

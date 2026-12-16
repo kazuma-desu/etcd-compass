@@ -806,6 +806,13 @@ async fn role_revoke_permission(
 }
 
 fn main() {
+    // Select the aws-lc-rs rustls provider (hybrid X25519MLKEM768 key
+    // exchange). Both the aws-lc-rs and ring provider features are enabled
+    // because etcd-client forces tonic/tls-ring, so rustls cannot pick a
+    // process default on its own; install one before any TLS client is built.
+    // An already-installed provider is left untouched.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
     #[cfg(target_os = "linux")]
     {
         // Fix for WebKitGTK GPU rendering failures on Linux (Wayland, NVIDIA, VMs).
