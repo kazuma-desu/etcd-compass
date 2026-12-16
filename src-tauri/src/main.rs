@@ -806,6 +806,10 @@ async fn role_revoke_permission(
 }
 
 fn main() {
+    // Select the hybrid post-quantum TLS provider before any etcd client is
+    // built; see etcd::install_tls_crypto_provider.
+    etcd::install_tls_crypto_provider();
+
     #[cfg(target_os = "linux")]
     {
         // Fix for WebKitGTK GPU rendering failures on Linux (Wayland, NVIDIA, VMs).

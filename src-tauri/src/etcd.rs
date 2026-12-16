@@ -12,6 +12,16 @@ use tokio::fs::File;
 use tokio::io::AsyncWriteExt;
 use tokio::sync::mpsc;
 
+/// Install the aws-lc-rs rustls provider as the process default so etcd TLS
+/// offers hybrid X25519MLKEM768 key exchange. Must be called before any TLS
+/// client is built: both the aws-lc-rs and ring provider features are enabled
+/// (etcd-client forces tonic/tls-ring), so rustls cannot pick a process
+/// default on its own and `ClientConfig::builder()` would panic.
+/// An already-installed provider is left untouched.
+pub fn install_tls_crypto_provider() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EtcdConfig {
     pub endpoint: String,
@@ -1067,6 +1077,25 @@ impl EtcdClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_tls_provider_prefers_hybrid_post_quantum_key_exchange() {
+        // Run the same startup installation main() uses, then build a config
+        // the way tonic does and assert it offers X25519MLKEM768 first, so
+        // etcd TLS negotiates hybrid post-quantum key exchange. No other test
+        // installs a provider, so this runs with a fresh process default.
+        install_tls_crypto_provider();
+        let config = rustls::ClientConfig::builder()
+            .with_root_certificates(rustls::RootCertStore::empty())
+            .with_no_client_auth();
+        let provider = config.crypto_provider();
+
+        assert_eq!(
+            provider.kx_groups.first().map(|group| group.name()),
+            Some(rustls::NamedGroup::X25519MLKEM768),
+            "expected X25519MLKEM768 as the preferred key exchange group"
+        );
+    }
 
     fn assert_get_options_debug(
         options: GetOptions,
